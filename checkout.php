@@ -12,7 +12,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => 'Metoda niedozwolona']);
     exit;
 }
 
@@ -28,7 +28,7 @@ $returnUrl = isset($body['return_url']) ? trim($body['return_url'])             
 $monthly   = isset($body['monthly'])   ? (bool)$body['monthly']                   : false;
 
 if (!$amount || $amount <= 0) {
-    echo json_encode(['success' => false, 'message' => 'Invalid amount.']);
+    echo json_encode(['success' => false, 'message' => 'Nieprawidłowa kwota.']);
     exit;
 }
 
@@ -45,7 +45,7 @@ $payload = [
     'amount'             => $cleanAmount,
     'currency'           => 'EUR',
     'method'             => 'paypal',
-    'description'        => 'Donation',
+    'description'        => 'Darowizna',
     'external_reference' => $externalRef,
     'payer'              => [
         'name'    => $anon ? 'Anonymous Donor' : ($name ?: 'Donor'),
@@ -85,13 +85,13 @@ $data = json_decode($response, true);
 if ($httpCode >= 200 && $httpCode < 300 && isset($data['next_action']['url'])) {
     echo json_encode([
         'success'     => true,
-        'message'     => 'Redirecting to PayPal...',
+        'message'     => 'Przekierowanie do PayPal...',
         'saleId'      => $data['id'] ?? null,
         'redirectUrl' => $data['next_action']['url'],
         'next_action' => $data['next_action'],
     ]);
 } else {
-    $msg = $data['message'] ?? $data['error'] ?? 'Error processing payment.';
+    $msg = $data['message'] ?? $data['error'] ?? 'Błąd podczas przetwarzania płatności.';
     echo json_encode([
         'success' => false,
         'message' => $msg,

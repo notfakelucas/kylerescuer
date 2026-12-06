@@ -6,14 +6,14 @@ module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Client-Id, X-Client-Secret');
 
   if (req.method === 'OPTIONS') return res.status(204).end();
-  if (req.method !== 'POST') return res.status(405).json({ success: false, message: 'Method not allowed' });
+  if (req.method !== 'POST') return res.status(405).json({ success: false, message: 'Metoda niedozwolona' });
 
   const clientId = process.env.XXPAY_CLIENT_ID || 'xxc_n6ahpk3i8zocyguimy5wsbvezkkb';
   const clientSecret = process.env.XXPAY_CLIENT_SECRET || 'xxs_ewDGC8BnsmL0ICYDjSIwkn09r1imZmHYcbzTdMT2';
 
   if (!clientId || !clientSecret) {
     console.error('[checkout] Missing XXPay credentials');
-    return res.status(500).json({ success: false, message: 'Server configuration error.' });
+    return res.status(500).json({ success: false, message: 'Błąd konfiguracji serwera.' });
   }
 
   const {
@@ -29,7 +29,7 @@ module.exports = async (req, res) => {
   } = req.body || {};
 
   if (!amount || isNaN(parseFloat(amount)) || parseFloat(amount) <= 0) {
-    return res.status(400).json({ success: false, message: 'Invalid donation amount.' });
+    return res.status(400).json({ success: false, message: 'Nieprawidłowa kwota darowizny.' });
   }
 
   const cleanPhone = phone ? String(phone).replace(/\s+/g, '') : '';
@@ -44,7 +44,7 @@ module.exports = async (req, res) => {
     amount: cleanAmount,
     currency: 'EUR',
     method: 'paypal',
-    description: description || 'Donation',
+    description: description || 'Darowizna',
     external_reference: externalRef,
     payer: {
       name: anonymous ? 'Anonymous Donor' : (name || 'Donor'),
@@ -93,7 +93,7 @@ module.exports = async (req, res) => {
 
       return res.status(200).json({
         success: true,
-        message: 'Redirecting to PayPal...',
+        message: 'Przekierowanie do PayPal...',
         saleId: data.id,
         redirectUrl: redirectUrl,
         next_action: data.next_action
@@ -104,7 +104,7 @@ module.exports = async (req, res) => {
         continue;
       }
       console.error('[checkout] fetch error:', err);
-      return res.status(500).json({ success: false, message: 'Communication error with payment processor.' });
+      return res.status(500).json({ success: false, message: 'Błąd komunikacji z operatorem płatności.' });
     }
   }
 };
