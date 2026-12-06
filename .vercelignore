@@ -1,0 +1,12 @@
+# Server-side files that Vercel cannot execute.
+# These would be served as raw source (exposing secrets) — never deploy them.
+config.php
+checkout.php
+webhook.php
+
+# Local helper scripts, not part of the site
+*.py
+
+# VCS / docs
+.git
+README.md
