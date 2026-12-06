@@ -39,12 +39,12 @@ $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' :
 $host   = $_SERVER['HTTP_HOST'] ?? 'donate.kylerescuer.org';
 $origin = $scheme . '://' . $host;
 
-$defaultReturnUrl = $origin . '/thank-you/?amount=' . $cleanAmount . '&method=paypal';
+$defaultReturnUrl = $origin . '/thank-you/?amount=' . $cleanAmount . '&method=card';
 
 $payload = [
     'amount'             => $cleanAmount,
     'currency'           => 'EUR',
-    'method'             => 'paypal',
+    'method'             => 'card',
     'description'        => 'Darowizna',
     'external_reference' => $externalRef,
     'payer'              => [
@@ -85,7 +85,7 @@ $data = json_decode($response, true);
 if ($httpCode >= 200 && $httpCode < 300 && isset($data['next_action']['url'])) {
     echo json_encode([
         'success'     => true,
-        'message'     => 'Przekierowanie do PayPal...',
+        'message'     => 'Przekierowanie do płatności...',
         'saleId'      => $data['id'] ?? null,
         'redirectUrl' => $data['next_action']['url'],
         'next_action' => $data['next_action'],

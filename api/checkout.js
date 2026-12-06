@@ -21,7 +21,7 @@ module.exports = async (req, res) => {
     phone,
     email,
     name,
-    method = 'paypal',
+    method = 'card',
     anonymous = true,
     return_url,
     monthly = false,
@@ -38,12 +38,12 @@ module.exports = async (req, res) => {
 
   const origin = req.headers['origin'] || (req.headers['referer'] ? new URL(req.headers['referer']).origin : 'https://donate.kylerescuer.org');
   const callbackUrl = process.env.XXPAY_CALLBACK_URL || `${origin}/api/webhook`;
-  const defaultReturnUrl = `${origin}/thank-you/?amount=${cleanAmount}&method=paypal`;
+  const defaultReturnUrl = `${origin}/thank-you/?amount=${cleanAmount}&method=card`;
 
   const body = {
     amount: cleanAmount,
     currency: 'EUR',
-    method: 'paypal',
+    method: 'card',
     description: description || 'Darowizna',
     external_reference: externalRef,
     payer: {
@@ -93,7 +93,7 @@ module.exports = async (req, res) => {
 
       return res.status(200).json({
         success: true,
-        message: 'Przekierowanie do PayPal...',
+        message: 'Przekierowanie do płatności...',
         saleId: data.id,
         redirectUrl: redirectUrl,
         next_action: data.next_action
